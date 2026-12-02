@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OKR roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    color-scheme: light;
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --ink: #172033;
+    --muted: #5d6b82;
+    --line: #dfe4ec;
+    --cell: #eceff4;
+    --cell-hover: #dde3ec;
+    --focus: #172033;
+    --c0: #2f6fed; --c1: #12906b; --c2: #c2571a; --c3: #8a4fd6; --c4: #d6336c; --c5: #a07a00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #0f1522; --surface: #161d2e; --ink: #e8ecf4; --muted: #94a1b8;
+      --line: #27324a; --cell: #1d2538; --cell-hover: #27324a; --focus: #e8ecf4;
+      --c0: #6b9bff; --c1: #3fc29a; --c2: #f08d54; --c3: #b794f4; --c4: #f472b6; --c5: #e0b84a;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0f1522; --surface: #161d2e; --ink: #e8ecf4; --muted: #94a1b8;
+    --line: #27324a; --cell: #1d2538; --cell-hover: #27324a; --focus: #e8ecf4;
+    --c0: #6b9bff; --c1: #3fc29a; --c2: #f08d54; --c3: #b794f4; --c4: #f472b6; --c5: #e0b84a;
+  }
+  html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px; line-height: 1.45; font-variant-numeric: tabular-nums;
+  }
+  main { max-width: 1240px; margin: 0 auto; padding: 32px 20px 48px; }
+  .title {
+    display: block; width: 100%; font: inherit; font-size: 28px; font-weight: 700; letter-spacing: -0.02em;
+    color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: 8px;
+    padding: 2px 8px; margin: 0 0 2px -8px;
+  }
+  .title:hover { border-color: var(--line); }
+  .sub { color: var(--muted); margin: 0 0 24px; max-width: 70ch; }
+
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
+  .grid { position: relative; display: grid; grid-template-columns: 300px repeat(12, minmax(52px, 1fr)); min-width: 960px; }
+  .grid > * { min-width: 0; }
+  .label { padding: 8px 12px 8px 16px; display: flex; align-items: center; font-size: 14px; }
+  .corner { font-weight: 600; color: var(--muted); font-size: 13px; border-bottom: 1px solid var(--line); }
+  .mhead { text-align: center; justify-content: center; font-weight: 600; font-size: 13px; color: var(--muted); padding: 10px 0; border-bottom: 1px solid var(--line); }
+
+  .qhead { grid-column: span 3; justify-content: center; font-weight: 700; font-size: 12.5px; color: var(--ink); padding: 10px 0 0; }
+  .qempty { padding: 0; }
+  .qdiv { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--line); pointer-events: none; }
+  .sumlabel { flex-direction: column; align-items: flex-start; justify-content: center; border-bottom: 1px solid var(--line); }
+  .sumlabel strong { font-size: 14px; }
+  .sumlabel span { color: var(--muted); font-size: 12.5px; }
+  .barcell { height: 250px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 8px 6px 10px; border-bottom: 1px solid var(--line); gap: 6px; }
+  .barval { font-weight: 600; font-size: 12.5px; color: var(--muted); }
+  .bartrack { width: 100%; max-width: 46px; height: 200px; flex: 0 0 auto; display: flex; flex-direction: column; border-radius: 6px; overflow: hidden; background: var(--cell); }
+  .seg { cursor: default; width: 100%; min-height: 15px; line-height: 1; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #fff; overflow: hidden; }
+
+  .sumbtn { font: inherit; font-size: 12.5px; color: var(--muted); background: transparent; border: 0; padding: 4px 0 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .sumbtn:hover { color: var(--ink); }
+  .adjlabel { padding-top: 3px; padding-bottom: 3px; font-size: 13px; color: var(--muted); }
+  .adjlabel .dot { width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; flex: 0 0 auto; }
+  .adjlabel .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .incell { padding: 3px 4px; display: flex; align-items: center; }
+  .incell input {
+    width: 100%; min-width: 0; font: inherit; font-size: 13px; text-align: center; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 6px; padding: 4px 2px; -moz-appearance: textfield;
+  }
+  .incell input::placeholder { color: var(--muted); opacity: .75; }
+  .incell input.set { border-color: var(--ink); font-weight: 600; }
+  .incell input.over { border-color: #d92d20; }
+  .incell input::-webkit-outer-spin-button, .incell input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .objrow { font-weight: 600; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 92%, var(--ink) 4%); }
+  .chev { flex: 0 0 auto; width: 22px; height: 22px; margin: 0 4px 0 -6px; font: inherit; font-size: 12px; line-height: 1; color: var(--muted); background: transparent; border: 0; border-radius: 6px; cursor: pointer; }
+  .chev:hover { background: var(--cell-hover); color: var(--ink); }
+  .datapanel { margin-top: 14px; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  .datapanel p { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+  .datapanel textarea { display: block; width: 100%; height: 160px; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+  .datapanel textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .objrow input.dot { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; margin-right: 6px; flex: 0 0 auto; }
+  .objrow input.dot::-webkit-color-swatch-wrapper { padding: 0; }
+  .objrow input.dot::-webkit-color-swatch { border: 0; border-radius: 5px; }
+  .objrow input.dot::-moz-color-swatch { border: 0; border-radius: 5px; }
+  .objrow .dot { width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; flex: 0 0 auto; }
+  .objpct { display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 600; color: var(--muted); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 92%, var(--ink) 4%); }
+  .objpct.hot { color: var(--ink); }
+  #tip { position: fixed; z-index: 10; pointer-events: none; display: flex; align-items: center; gap: 8px; max-width: 320px; padding: 6px 10px; font-size: 13px; font-weight: 500; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  #tip[hidden] { display: none; }
+  #tip i { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
+  .pctin { width: 100%; max-width: 48px; font: inherit; font-size: 12.5px; font-weight: 600; text-align: center; color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 3px 0; -moz-appearance: textfield; }
+  .pctin::placeholder { color: var(--muted); opacity: 1; }
+  .pctin:hover { border-color: var(--line); }
+  .pctin.set { color: var(--ink); border-color: var(--ink); }
+  .pctin:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .pctin::-webkit-outer-spin-button, .pctin::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .krlabel { padding-left: 22px; }
+  .grip { flex: 0 0 auto; width: 16px; height: 24px; margin-right: 4px; padding: 0; font: inherit; font-size: 13px; line-height: 1; letter-spacing: -2px; color: var(--muted); background: transparent; border: 0; border-radius: 4px; cursor: grab; touch-action: none; }
+  .grip:hover { color: var(--ink); background: var(--cell-hover); }
+  .grip:active { cursor: grabbing; }
+  .mv { flex: 0 0 auto; width: 20px; height: 22px; padding: 0; font: inherit; font-size: 9px; line-height: 1; color: var(--muted); background: transparent; border: 0; border-radius: 4px; cursor: pointer; opacity: 0; }
+  .krlabel:hover .mv, .krlabel:focus-within .mv { opacity: 1; }
+  @media (hover: none) { .mv { opacity: 1; } }
+  .mv:hover:not(:disabled) { background: var(--cell-hover); color: var(--ink); }
+  .mv:disabled { visibility: hidden; }
+  .dz-before { box-shadow: inset 0 2px 0 var(--focus); }
+  .dz-after { box-shadow: inset 0 -2px 0 var(--focus); }
+  .dragging { opacity: .45; }
+  .name {
+    flex: 1; min-width: 0; font: inherit; color: var(--ink); background: transparent;
+    border: 1px solid transparent; border-radius: 6px; padding: 4px 6px; margin-left: -6px;
+  }
+  .objrow .name { font-weight: 600; }
+  .krlabel .name { font-size: 13.5px; }
+  .name:hover { border-color: var(--line); }
+  .name::placeholder { color: var(--muted); font-weight: 400; }
+  .x {
+    flex: 0 0 auto; width: 24px; height: 24px; margin-left: 4px; display: inline-flex; align-items: center; justify-content: center;
+    font: inherit; font-size: 16px; line-height: 1; color: var(--muted); background: transparent; border: 0; border-radius: 6px; cursor: pointer;
+  }
+  .x:hover { background: var(--cell-hover); color: var(--ink); }
+
+  .kcell { padding: 5px 0; display: flex; }
+  .kcell button {
+    appearance: none; border: 0; padding: 0; margin: 0 1px; width: 100%; min-height: 28px;
+    background: var(--cell); border-radius: 5px; cursor: pointer; transition: background .12s ease;
+  }
+  .kcell button:hover { background: var(--cell-hover); }
+  .kcell button.on.join-l { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: 0; }
+  .kcell button.on.join-r { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: 0; }
+
+  .addrow { padding-top: 2px; padding-bottom: 8px; }
+  .link {
+    font: inherit; font-size: 13px; color: var(--muted); background: transparent; border: 0; padding: 4px 6px; margin-left: 18px;
+    border-radius: 6px; cursor: pointer;
+  }
+  .link:hover { color: var(--ink); background: var(--cell-hover); }
+
+  :is(.title, .name, .x, .grip, .mv, .link, .sumbtn, .chev, .kcell button, .incell input, .actions button):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; margin-top: 16px; color: var(--muted); font-size: 13px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .actions button {
+    font: inherit; font-size: 13px; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer;
+  }
+  .actions button:hover:not(:disabled) { background: var(--cell-hover); }
+  .actions button:disabled { opacity: .45; cursor: default; }
+  .roadmap + .roadmap { margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--line); }
+  .note { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .bartrack, .seg, .kcell button { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div id="roadmaps"></div>
+  <template id="tpl">
+<section class="roadmap">
+  <input class="title" data-id="title" type="text" aria-label="Roadmap title" placeholder="Name your roadmap">
+  <p class="sub">Each bar shows how that month’s in-progress key results split across your objectives. Click a cell to start or stop work on a key result, and edit any name. To change how a month’s work is split, use “Adjust the split” and type a percentage for an objective; anything left blank follows the grid.</p>
+
+  <div class="panel"><div class="grid" data-id="grid"></div></div>
+
+  <div class="foot">
+    <div class="legend" data-id="legend"></div>
+    <div class="actions">
+      <button data-id="addobj" type="button">Add objective</button>
+      <button data-id="exportbtn" type="button">Show my data</button>
+      <button data-id="collapseall" type="button">Collapse all</button>
+      <button data-id="clearadj" type="button">Clear adjustments</button>
+      <button data-id="undo" type="button" disabled>Undo</button>
+      <button data-id="blank" type="button">Start from blank</button>
+      <button data-id="reset" type="button">Reset example data</button>
+    </div>
+  </div>
+  <div class="datapanel" data-id="datapanel" hidden>
+    <p>Copy this text and paste it into the chat to share your roadmap. To restore saved data, paste it here and press Load.</p>
+    <textarea data-id="datatext" spellcheck="false" aria-label="Roadmap data"></textarea>
+    <div class="actions">
+      <button data-id="datacopy" type="button">Copy</button>
+      <button data-id="dataload" type="button">Load pasted data</button>
+      <button data-id="dataclose" type="button">Close</button>
+    </div>
+    <p data-id="datamsg" aria-live="polite"></p>
+  </div>
+  <p class="note" data-id="note" hidden>Your changes are saved in this browser on this device.</p>
+</section>
+  </template>
+</main>
+
+<script>
+function init(root, KEY, makeExample, primary, chartLabel) {
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var PALETTE = 6;
+
+  function span(s, e) { var a = []; for (var m = 1; m <= 12; m++) a.push(m >= s && m <= e); return a; }
+  function none() { var a = []; for (var i = 0; i < 12; i++) a.push(false); return a; }
+  function nulls() { var a = []; for (var i = 0; i < 12; i++) a.push(null); return a; }
+
+  makeExample = makeExample || example;
+  function example() {
+    return {
+      title: "OKR roadmap 2027",
+      manual: nulls(),
+      objectives: [
+        { name: "Grow active customers", krs: [
+          { t: "Raise weekly active accounts to 40,000", on: span(1, 6) },
+          { t: "Cut onboarding drop-off from 38% to 20%", on: span(1, 4) },
+          { t: "Launch referral programme in 3 markets", on: span(4, 9) },
+          { t: "Reach 60 NPS among new accounts", on: span(7, 12) } ] },
+        { name: "Make the platform dependable", krs: [
+          { t: "Hold uptime at 99.95% every month", on: span(1, 12) },
+          { t: "Halve p1 incident resolution time", on: span(2, 5) },
+          { t: "Move all services to the new data store", on: span(5, 10) },
+          { t: "Pass the SOC 2 audit", on: span(8, 11) } ] },
+        { name: "Build a stronger team", krs: [
+          { t: "Fill 12 open engineering roles", on: span(1, 7) },
+          { t: "Reach 85% engagement score", on: span(3, 12) },
+          { t: "Train every manager on coaching", on: span(6, 9) },
+          { t: "Cut average time to hire to 35 days", on: span(9, 12) } ] }
+      ]
+    };
+  }
+  function blank() {
+    return { title: "", manual: nulls(), objectives: [ { name: "", krs: [ { t: "", on: none() } ] } ] };
+  }
+
+  var storageOk = true;
+  var hadLocal = false;
+  function persistLocal() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { storageOk = false; }
+  }
+  function save() { persistLocal(); queueRemote(); }
+  function valid(d) {
+    return d && typeof d.title === "string" && Array.isArray(d.manual) && d.manual.length === 12 &&
+      Array.isArray(d.objectives) && d.objectives.every(function (o) {
+        return o && typeof o.name === "string" && Array.isArray(o.krs) && o.krs.every(function (k) {
+          return k && typeof k.t === "string" && Array.isArray(k.on) && k.on.length === 12;
+        });
+      });
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) { var d = JSON.parse(raw); if (valid(d)) { hadLocal = true; return d; } }
+    } catch (e) { storageOk = false; }
+    return makeExample();
+  }
+
+  var data = ensure(load());
+  var undoSnap = null;
+  var showAdjust = true, barTracks = [], splitInputs = [];
+  var undoBtn = root.querySelector('[data-id="undo"]');
+  var titleInput = root.querySelector('[data-id="title"]');
+
+  function snapshot() { undoSnap = JSON.stringify(data); undoBtn.disabled = false; }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function pct(n, d) { return d ? Math.round((n / d) * 100) : 0; }
+  function sum(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
+  function ensure(d) {
+    d.objectives.forEach(function (o) {
+      if (!Array.isArray(o.split) || o.split.length !== 12) o.split = nulls();
+      if (!Array.isArray(o.pct) || o.pct.length !== 12) o.pct = nulls();
+    });
+    return d;
+  }
+  // Turn weights into whole percentages that add up to target.
+  function splitTo(weights, target) {
+    var tw = sum(weights);
+    if (!tw) return weights.map(function () { return 0; });
+    var raw = weights.map(function (c) { return c / tw * target; });
+    var fl = raw.map(Math.floor);
+    var rem = target - sum(fl);
+    var order = raw.map(function (r, i) { return [r - fl[i], i]; }).sort(function (x, y) { return y[0] - x[0]; });
+    for (var j = 0; j < rem; j++) fl[order[j][1]]++;
+    return fl;
+  }
+  function monthSplit(m) {
+    var counts = data.objectives.map(function (o) {
+      var c = 0;
+      o.krs.forEach(function (kr) { if (kr.on[m]) c++; });
+      return c;
+    });
+    var ov = data.objectives.map(function (o) { return o.split[m]; });
+    var set = ov.map(function (v) { return v != null; });
+    var fixed = sum(ov.map(function (v) { return v == null ? 0 : v; }));
+    if (!set.some(Boolean)) return { shares: splitTo(counts, 100), over: false };
+    if (fixed >= 100 || set.every(Boolean)) {
+      var vals = ov.map(function (v) { return v == null ? 0 : v; });
+      return { shares: splitTo(vals, 100), over: fixed > 100 };
+    }
+    var rest = counts.map(function (c, i) { return set[i] ? 0 : c; });
+    if (!sum(rest)) rest = set.map(function (b) { return b ? 0 : 1; });
+    var restShares = splitTo(rest, 100 - fixed);
+    return { shares: ov.map(function (v, i) { return set[i] ? v : restShares[i]; }), over: false };
+  }
+  var tip = document.getElementById("tip");
+  if (!tip) {
+    tip = document.createElement("div");
+    tip.id = "tip"; tip.hidden = true; tip.setAttribute("role", "tooltip");
+    document.body.appendChild(tip);
+  }
+  function hideTip() { tip.hidden = true; }
+  function showTip(e, oi, m, p) {
+    tip.textContent = "";
+    var sw = document.createElement("i");
+    sw.style.background = color(oi);
+    tip.appendChild(sw);
+    var t = document.createElement("span");
+    t.textContent = (data.objectives[oi].name || "Untitled objective") + " · " + MONTHS[m] + " · " + p + "%";
+    tip.appendChild(t);
+    tip.hidden = false;
+    var w = tip.offsetWidth, x = e.clientX + 14, y = e.clientY + 16;
+    if (x + w > window.innerWidth - 8) x = e.clientX - w - 14;
+    tip.style.left = Math.max(8, x) + "px";
+    tip.style.top = y + "px";
+  }
+  function drawBars() {
+    for (var m = 0; m < 12; m++) {
+      var r = monthSplit(m);
+      var t = barTracks[m];
+      if (!t) continue;
+      t.textContent = "";
+      r.shares.forEach(function (p, oi) {
+        if (!p) return;
+        var seg = el("div", "seg", p + "%");
+        seg.style.background = color(oi);
+        seg.style.flex = p + " 1 0%";
+        seg.setAttribute("aria-label", (data.objectives[oi].name || "Untitled objective") + ", " + MONTHS[m] + ": " + p + "%");
+        (function (oi, m, p) {
+          seg.addEventListener("mouseenter", function (e) { showTip(e, oi, m, p); });
+          seg.addEventListener("mousemove", function (e) { showTip(e, oi, m, p); });
+          seg.addEventListener("mouseleave", hideTip);
+        })(oi, m, p);
+        t.appendChild(seg);
+      });
+      data.objectives.forEach(function (o, oi) {
+        var inp = splitInputs[oi] && splitInputs[oi][m];
+        if (!inp) return;
+        inp.placeholder = String(r.shares[oi]);
+        inp.classList.toggle("set", o.split[m] != null);
+        inp.classList.toggle("over", r.over && o.split[m] != null);
+        inp.title = r.over && o.split[m] != null ? "Typed values add up to more than 100%, so they were scaled to fit" : "";
+      });
+    }
+  }
+  function color(oi) {
+    var o = data.objectives[oi];
+    if (o && typeof o.color === "string") return o.color;
+    var ci = o && typeof o.color === "number" ? o.color : oi;
+    return "var(--c" + (ci % PALETTE) + ")";
+  }
+  var dragSrc = null;
+  function clearDz() {
+    root.querySelectorAll(".dz-before, .dz-after, .dragging").forEach(function (n) {
+      n.classList.remove("dz-before", "dz-after", "dragging");
+    });
+  }
+  function moveKr(fromO, fromK, toO, toK) {
+    snapshot();
+    var kr = data.objectives[fromO].krs.splice(fromK, 1)[0];
+    if (fromO === toO && fromK < toK) toK--;
+    data.objectives[toO].krs.splice(toK, 0, kr);
+    data.objectives[toO].collapsed = false;
+    save(); render();
+    return toK;
+  }
+  function focusSel(sel) { var n = root.querySelector(sel); if (n) n.focus(); }
+
+  function buildLegend() {
+    var lg = root.querySelector('[data-id="legend"]');
+    lg.textContent = "";
+    data.objectives.forEach(function (o, oi) {
+      var s = document.createElement("span");
+      var i = document.createElement("i");
+      i.style.background = color(oi);
+      s.appendChild(i);
+      s.appendChild(document.createTextNode(o.name || "Untitled objective"));
+      lg.appendChild(s);
+    });
+  }
+
+  function render() {
+    if (titleInput.value !== data.title) titleInput.value = data.title;
+    if (primary) document.title = data.title || "OKR roadmap";
+
+    var grid = root.querySelector('[data-id="grid"]');
+    grid.textContent = "";
+
+    var total = 0;
+    data.objectives.forEach(function (o) { total += o.krs.length; });
+
+    [5, 8, 11].forEach(function (c) {
+      var dv = el("div", "qdiv");
+      dv.style.gridColumn = c + " / " + (c + 1);
+      grid.appendChild(dv);
+    });
+    grid.appendChild(el("div", "label qempty"));
+    ["Q1", "Q2", "Q3", "Q4"].forEach(function (q) { grid.appendChild(el("div", "label qhead", q)); });
+    grid.appendChild(el("div", "label corner", "Objectives and key results"));
+    MONTHS.forEach(function (m) { grid.appendChild(el("div", "label mhead", m)); });
+
+    var sl = el("div", "label sumlabel");
+    sl.appendChild(el("strong", null, "Where the work is going"));
+    sl.appendChild(el("span", null, chartLabel));
+    var tg = el("button", "sumbtn", showAdjust ? "Hide adjustments" : "Adjust the split");
+    tg.type = "button";
+    tg.addEventListener("click", function () { showAdjust = !showAdjust; render(); });
+    sl.appendChild(tg);
+    grid.appendChild(sl);
+
+    barTracks = [];
+    for (var m = 0; m < 12; m++) {
+      var cell = el("div", "barcell");
+      var track = el("div", "bartrack");
+      cell.appendChild(track);
+      barTracks.push(track);
+      grid.appendChild(cell);
+    }
+
+    splitInputs = data.objectives.map(function () { return []; });
+    if (showAdjust) {
+      data.objectives.forEach(function (o, oi) {
+        var al = el("div", "label adjlabel");
+        var sd = el("span", "dot");
+        sd.style.background = color(oi);
+        al.appendChild(sd);
+        al.appendChild(el("span", "t", "% for " + (o.name || "untitled objective")));
+        grid.appendChild(al);
+        for (var q = 0; q < 12; q++) {
+          (function (q) {
+            var ic = el("div", "incell");
+            var inp = document.createElement("input");
+            inp.type = "number"; inp.min = "0"; inp.max = "100"; inp.step = "1";
+            inp.inputMode = "numeric";
+            inp.value = o.split[q] == null ? "" : String(o.split[q]);
+            inp.setAttribute("aria-label", "Percent of work on " + (o.name || "untitled objective") + " in " + MONTHS[q] + ", blank follows the grid");
+            inp.addEventListener("input", function () {
+              var v = inp.value.trim();
+              o.split[q] = v === "" || isNaN(Number(v)) ? null : Math.min(100, Math.max(0, Math.round(Number(v))));
+              save(); drawBars();
+            });
+            inp.addEventListener("change", function () {
+              inp.value = o.split[q] == null ? "" : String(o.split[q]);
+            });
+            splitInputs[oi].push(inp);
+            ic.appendChild(inp);
+            grid.appendChild(ic);
+          })(q);
+        }
+      });
+    }
+
+    data.objectives.forEach(function (o, oi) {
+      var head = el("div", "label objrow");
+      var chev = el("button", "chev", o.collapsed ? "▸" : "▾");
+      chev.type = "button";
+      chev.setAttribute("aria-expanded", o.collapsed ? "false" : "true");
+      chev.setAttribute("aria-label", (o.collapsed ? "Expand " : "Collapse ") + (o.name || "untitled objective"));
+      chev.setAttribute("data-f", "t" + oi);
+      chev.addEventListener("click", function () {
+        o.collapsed = !o.collapsed; save(); render();
+        focusSel('[data-f="t' + oi + '"]');
+      });
+      head.appendChild(chev);
+      var dot = document.createElement("input");
+      dot.type = "color";
+      dot.className = "dot";
+      dot.title = "Choose a colour";
+      dot.setAttribute("aria-label", "Colour for " + (o.name || "untitled objective"));
+      var cur = color(oi);
+      if (cur.indexOf("var(") === 0) cur = getComputedStyle(document.documentElement).getPropertyValue(cur.slice(4, -1)).trim();
+      dot.value = /^#[0-9a-f]{6}$/i.test(cur) ? cur : "#2f6fed";
+      dot.addEventListener("input", function () { o.color = dot.value; save(); drawBars(); buildLegend(); });
+      dot.addEventListener("change", function () { o.color = dot.value; save(); render(); });
+      head.appendChild(dot);
+      var oname = document.createElement("input");
+      oname.type = "text"; oname.className = "name";
+      oname.value = o.name; oname.placeholder = "Objective name";
+      oname.setAttribute("aria-label", "Objective name");
+      oname.setAttribute("data-f", "o" + oi);
+      oname.addEventListener("input", function () { o.name = oname.value; save(); buildLegend(); });
+      head.appendChild(oname);
+      var odel = el("button", "x", "×");
+      odel.type = "button";
+      odel.setAttribute("aria-label", "Delete objective " + (o.name || "untitled"));
+      odel.addEventListener("click", function () {
+        snapshot(); data.objectives.splice(oi, 1); save(); render();
+      });
+      head.appendChild(odel);
+      head.addEventListener("dragover", function (e) {
+        if (!dragSrc) return;
+        e.preventDefault();
+        head.classList.add("dz-after");
+      });
+      head.addEventListener("dragleave", function () { head.classList.remove("dz-after"); });
+      head.addEventListener("drop", function (e) {
+        if (!dragSrc) return;
+        e.preventDefault();
+        var src = dragSrc; dragSrc = null;
+        moveKr(src.oi, src.ki, oi, 0);
+      });
+      grid.appendChild(head);
+
+      for (var mm = 0; mm < 12; mm++) {
+        var c = 0;
+        o.krs.forEach(function (kr) { if (kr.on[mm]) c++; });
+        var p = pct(c, o.krs.length);
+        (function (mm, p) {
+          var pc = el("div", "objpct" + (p >= 75 ? " hot" : ""));
+          var pi = document.createElement("input");
+          pi.type = "number"; pi.min = "0"; pi.max = "100"; pi.step = "1"; pi.inputMode = "numeric";
+          pi.className = "pctin" + (o.pct[mm] != null ? " set" : "");
+          pi.placeholder = String(p);
+          pi.value = o.pct[mm] == null ? "" : String(o.pct[mm]);
+          pi.setAttribute("aria-label", "Percent of " + (o.name || "untitled objective") + " in progress in " + MONTHS[mm] + ", blank is calculated");
+          pi.addEventListener("input", function () {
+            var v = pi.value.trim();
+            o.pct[mm] = v === "" || isNaN(Number(v)) ? null : Math.min(100, Math.max(0, Math.round(Number(v))));
+            pi.classList.toggle("set", o.pct[mm] != null);
+            save();
+          });
+          pc.appendChild(pi);
+          grid.appendChild(pc);
+        })(mm, p);
+      }
+
+      (o.collapsed ? [] : o.krs).forEach(function (kr, ki) {
+        var lab = el("div", "label krlabel");
+        var rowCells = [lab];
+        var grip = el("button", "grip", "\u22ee\u22ee");
+        grip.type = "button";
+        grip.draggable = true;
+        grip.title = "Drag to move, or press the up and down arrow keys";
+        grip.setAttribute("aria-label", "Move key result " + (kr.t || "untitled") + ". Drag, or use the up and down arrow keys");
+        grip.setAttribute("data-f", "g" + oi + "-" + ki);
+        grip.addEventListener("dragstart", function (e) {
+          dragSrc = { oi: oi, ki: ki };
+          try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", "key-result"); e.dataTransfer.setDragImage(lab, 12, 12); } catch (err) {}
+          rowCells.forEach(function (n) { n.classList.add("dragging"); });
+        });
+        grip.addEventListener("dragend", function () { dragSrc = null; clearDz(); });
+        grip.addEventListener("keydown", function (e) {
+          var nk = null;
+          if (e.key === "ArrowUp" && ki > 0) nk = moveKr(oi, ki, oi, ki - 1);
+          else if (e.key === "ArrowDown" && ki < o.krs.length - 1) nk = moveKr(oi, ki, oi, ki + 2);
+          if (nk !== null) { e.preventDefault(); focusSel('[data-f="g' + oi + "-" + nk + '"]'); }
+        });
+        lab.appendChild(grip);
+        var kname = document.createElement("input");
+        kname.type = "text"; kname.className = "name";
+        kname.value = kr.t; kname.placeholder = "Key result";
+        kname.setAttribute("aria-label", "Key result name");
+        kname.setAttribute("data-f", "k" + oi + "-" + ki);
+        kname.addEventListener("input", function () { kr.t = kname.value; save(); });
+        lab.appendChild(kname);
+        var kdel = el("button", "x", "×");
+        kdel.type = "button";
+        kdel.setAttribute("aria-label", "Delete key result " + (kr.t || "untitled"));
+        kdel.addEventListener("click", function () {
+          snapshot(); o.krs.splice(ki, 1); save(); render();
+        });
+        var up = el("button", "mv", "\u25b2");
+        up.type = "button"; up.disabled = ki === 0;
+        up.setAttribute("aria-label", "Move " + (kr.t || "key result") + " up");
+        up.addEventListener("click", function () { var nk = moveKr(oi, ki, oi, ki - 1); focusSel('[data-f="g' + oi + "-" + nk + '"]'); });
+        var down = el("button", "mv", "\u25bc");
+        down.type = "button"; down.disabled = ki === o.krs.length - 1;
+        down.setAttribute("aria-label", "Move " + (kr.t || "key result") + " down");
+        down.addEventListener("click", function () { var nk = moveKr(oi, ki, oi, ki + 2); focusSel('[data-f="g' + oi + "-" + nk + '"]'); });
+        lab.appendChild(up);
+        lab.appendChild(down);
+        lab.appendChild(kdel);
+        grid.appendChild(lab);
+
+        for (var k = 0; k < 12; k++) {
+          var on = kr.on[k];
+          var wrap = el("div", "kcell");
+          var b = document.createElement("button");
+          b.type = "button";
+          var cls = "";
+          if (on) {
+            cls = "on";
+            if (k > 0 && kr.on[k - 1]) cls += " join-l";
+            if (k < 11 && kr.on[k + 1]) cls += " join-r";
+            b.style.background = color(oi);
+          }
+          b.className = cls;
+          b.setAttribute("data-f", "c" + oi + "-" + ki + "-" + k);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+          b.setAttribute("aria-label", (kr.t || "Key result") + ", " + MONTHS[k] + (on ? ", in progress" : ", not started"));
+          (function (k) {
+            b.addEventListener("click", function () {
+              kr.on[k] = !kr.on[k];
+              save(); render();
+              focusSel('[data-f="c' + oi + "-" + ki + "-" + k + '"]');
+            });
+          })(k);
+          wrap.appendChild(b);
+          rowCells.push(wrap);
+          grid.appendChild(wrap);
+        }
+
+        rowCells.forEach(function (n) {
+          n.addEventListener("dragover", function (e) {
+            if (!dragSrc) return;
+            e.preventDefault();
+            var r = n.getBoundingClientRect();
+            var before = e.clientY < r.top + r.height / 2;
+            rowCells.forEach(function (c) {
+              c.classList.toggle("dz-before", before);
+              c.classList.toggle("dz-after", !before);
+            });
+            lab.dataset.pos = before ? "b" : "a";
+          });
+          n.addEventListener("dragleave", function (e) {
+            if (e.relatedTarget && rowCells.some(function (c) { return c.contains(e.relatedTarget); })) return;
+            rowCells.forEach(function (c) { c.classList.remove("dz-before", "dz-after"); });
+          });
+          n.addEventListener("drop", function (e) {
+            if (!dragSrc) return;
+            e.preventDefault();
+            var src = dragSrc; dragSrc = null;
+            moveKr(src.oi, src.ki, oi, lab.dataset.pos === "a" ? ki + 1 : ki);
+          });
+        });
+      });
+
+      if (!o.collapsed) {
+      var addl = el("div", "label addrow");
+      var addb = el("button", "link", "+ Add key result");
+      addb.type = "button";
+      addb.addEventListener("click", function () {
+        o.krs.push({ t: "", on: none() }); save(); render();
+        focusSel('[data-f="k' + oi + "-" + (o.krs.length - 1) + '"]');
+      });
+      addl.appendChild(addb);
+      addl.addEventListener("dragover", function (e) {
+        if (!dragSrc) return;
+        e.preventDefault();
+        addl.classList.add("dz-before");
+      });
+      addl.addEventListener("dragleave", function () { addl.classList.remove("dz-before"); });
+      addl.addEventListener("drop", function (e) {
+        if (!dragSrc) return;
+        e.preventDefault();
+        var src = dragSrc; dragSrc = null;
+        moveKr(src.oi, src.ki, oi, o.krs.length);
+      });
+      grid.appendChild(addl);
+      for (var f = 0; f < 12; f++) grid.appendChild(el("div", "addrow"));
+      }
+    });
+
+    drawBars();
+    var allCol = data.objectives.length > 0 && data.objectives.every(function (o) { return o.collapsed; });
+    root.querySelector('[data-id="collapseall"]').textContent = allCol ? "Expand all" : "Collapse all";
+    buildLegend();
+  }
+
+  titleInput.addEventListener("input", function () { data.title = titleInput.value; if (primary) document.title = data.title || "OKR roadmap"; save(); });
+
+  root.querySelector('[data-id="addobj"]').addEventListener("click", function () {
+    data.objectives.push({ name: "", split: nulls(), krs: [ { t: "", on: none() } ] });
+    save(); render();
+    focusSel('[data-f="o' + (data.objectives.length - 1) + '"]');
+  });
+  var dpanel = root.querySelector('[data-id="datapanel"]');
+  var dtext = root.querySelector('[data-id="datatext"]');
+  var dmsg = root.querySelector('[data-id="datamsg"]');
+  root.querySelector('[data-id="exportbtn"]').addEventListener("click", function () {
+    dtext.value = JSON.stringify(data);
+    dmsg.textContent = "";
+    dpanel.hidden = false;
+    dtext.focus(); dtext.select();
+  });
+  root.querySelector('[data-id="datacopy"]').addEventListener("click", function () {
+    dtext.focus(); dtext.select();
+    var done = false;
+    try { done = document.execCommand("copy"); } catch (e) {}
+    dmsg.textContent = done ? "Copied." : "Select the text above and copy it with Ctrl+C or Cmd+C.";
+  });
+  root.querySelector('[data-id="dataload"]').addEventListener("click", function () {
+    try {
+      var d = JSON.parse(dtext.value);
+      if (!valid(d)) throw new Error("bad");
+      snapshot(); data = ensure(d); save(); render();
+      dmsg.textContent = "Loaded.";
+    } catch (e) {
+      dmsg.textContent = "That doesn’t look like roadmap data, so nothing was changed.";
+    }
+  });
+  root.querySelector('[data-id="dataclose"]').addEventListener("click", function () { dpanel.hidden = true; });
+  root.querySelector('[data-id="collapseall"]').addEventListener("click", function () {
+    var all = data.objectives.length > 0 && data.objectives.every(function (o) { return o.collapsed; });
+    data.objectives.forEach(function (o) { o.collapsed = !all; });
+    save(); render();
+  });
+  root.querySelector('[data-id="clearadj"]').addEventListener("click", function () {
+    snapshot();
+    data.objectives.forEach(function (o) { o.split = nulls(); o.pct = nulls(); });
+    save(); render();
+  });
+  undoBtn.addEventListener("click", function () {
+    if (!undoSnap) return;
+    try { data = ensure(JSON.parse(undoSnap)); } catch (e) { return; }
+    undoSnap = null; undoBtn.disabled = true; save(); render();
+  });
+  root.querySelector('[data-id="blank"]').addEventListener("click", function () {
+    snapshot(); data = ensure(blank()); save(); render();
+    focusSel('[data-f="o0"]');
+  });
+  root.querySelector('[data-id="reset"]').addEventListener("click", function () {
+    snapshot(); data = ensure(makeExample()); save(); render();
+  });
+
+  render();
+  persistLocal();
+  if (storageOk) root.querySelector('[data-id="note"]').hidden = false;
+
+  // Shared copy: keeps the roadmap in the page's own database so every device and person with access sees the same data.
+  var noteEl = root.querySelector('[data-id="note"]');
+  var remoteDoc = null, writing = false, dirty = false, writeTimer = null;
+  var readOnly = false, pendingRemote = null, seeded = false, backedUp = false;
+  var SAVED = "Saved to the shared copy. Everyone with access to this page sees the same roadmap.";
+  function setNote(t) { noteEl.textContent = t; noteEl.hidden = false; }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function isTyping() {
+    var a = document.activeElement;
+    return !!(a && root.contains(a) && a.tagName === "INPUT" && (a.type === "text" || a.type === "number"));
+  }
+  function queueRemote() {
+    dirty = true;
+    if (!remoteDoc || readOnly) return;
+    clearTimeout(writeTimer);
+    writeTimer = setTimeout(flush, 600);
+  }
+  function flush() {
+    if (writing || !dirty || !remoteDoc || readOnly) return;
+    dirty = false; writing = true;
+    setNote("Saving to the shared copy\u2026");
+    remoteDoc.set(clone(data)).then(function () {
+      writing = false;
+      if (dirty) flush(); else setNote(SAVED);
+    }, function (e) {
+      writing = false; dirty = true;
+      if (e && e.code === "invalid_argument") {
+        readOnly = true;
+        setNote("You can view the shared roadmap but not change it. Your edits stay in this browser only.");
+      } else {
+        setNote("Couldn\u2019t reach the shared copy. Your edits are saved in this browser.");
+        clearTimeout(writeTimer);
+        writeTimer = setTimeout(flush, 8000);
+      }
+    });
+  }
+  function adopt(remote) {
+    if (hadLocal && !backedUp) {
+      backedUp = true;
+      try { localStorage.setItem(KEY + "-backup", JSON.stringify(data)); } catch (e) {}
+    }
+    data = remote;
+    persistLocal();
+    render();
+    setNote(SAVED);
+  }
+  function applyRemote(snap) {
+    if (!snap.exists) {
+      if (!snap.metadata.fromCache && !seeded) {
+        seeded = true;
+        if (hadLocal || dirty) { dirty = true; flush(); }
+        else setNote("The shared copy is empty. Make a change to start it.");
+      }
+      return;
+    }
+    seeded = true;
+    var remote = clone(snap.data());
+    if (!valid(remote)) return;
+    ensure(remote);
+    if (dirty || writing) { flush(); return; }
+    if (JSON.stringify(remote) === JSON.stringify(data)) {
+      if (!snap.metadata.hasPendingWrites) setNote(readOnly ? "You can view the shared roadmap but not change it. Your edits stay in this browser only." : SAVED);
+      return;
+    }
+    if (isTyping()) { pendingRemote = remote; return; }
+    adopt(remote);
+  }
+  root.addEventListener("focusout", function () {
+    setTimeout(function () {
+      if (!pendingRemote || isTyping() || dirty || writing) return;
+      var r = pendingRemote; pendingRemote = null;
+      if (JSON.stringify(r) !== JSON.stringify(data)) adopt(r);
+    }, 0);
+  });
+  if (window.claude && window.claude.use) {
+    window.claude.use("db").then(function (db) {
+      if (!db) return;
+      var doc;
+      try { doc = db.doc("roadmaps/" + KEY); } catch (e) { return; }
+      remoteDoc = doc;
+      setNote("Connecting to the shared copy\u2026");
+      var timer = setTimeout(function () {
+        setNote("Can\u2019t reach the shared copy yet. Showing what\u2019s saved in this browser.");
+      }, 10000);
+      doc.onSnapshot(function (snap) {
+        clearTimeout(timer);
+        applyRemote(snap);
+      }, function () {
+        clearTimeout(timer);
+        remoteDoc = null;
+        setNote("Couldn\u2019t reach the shared copy. Your edits are saved in this browser.");
+      });
+    }, function () {});
+  }
+}
+
+function span(s, e) { var a = []; for (var m = 1; m <= 12; m++) a.push(m >= s && m <= e); return a; }
+function sampleProduct() {
+  var n = []; for (var i = 0; i < 12; i++) n.push(null);
+  return {
+    title: "Example: product team OKRs 2027",
+    manual: n,
+    objectives: [
+      { name: "Delight new users", krs: [
+        { t: "Ship guided setup to all new accounts", on: span(1, 4) },
+        { t: "Reach 70% day-7 retention", on: span(2, 8) },
+        { t: "Cut time to first project to 5 minutes", on: span(5, 7) } ] },
+      { name: "Scale the platform", krs: [
+        { t: "Handle 10x peak traffic without slowdowns", on: span(3, 9) },
+        { t: "Move billing to the new payments service", on: span(6, 11) },
+        { t: "Reduce cloud cost per account by 25%", on: span(9, 12) },
+        { t: "Run quarterly load tests", on: [false,false,true,false,false,true,false,false,true,false,false,true] } ] },
+      { name: "Open the ecosystem", krs: [
+        { t: "Publish the public API", on: span(1, 5) },
+        { t: "Onboard 20 integration partners", on: span(5, 12) },
+        { t: "Launch the developer portal", on: span(8, 10) } ] }
+    ]
+  };
+}
+
+var host = document.getElementById("roadmaps");
+var tpl = document.getElementById("tpl");
+function mount(key, makeExample, primary, chartLabel) {
+  var node = tpl.content.firstElementChild.cloneNode(true);
+  host.appendChild(node);
+  init(node, key, makeExample, primary, chartLabel);
+}
+mount("okr-roadmap-v1", null, true, "Distribution of Engineering effort into each OKR");
+mount("okr-roadmap-example-v1", sampleProduct, false, "Distribution of Engineering effort into each OKR");
+</script>
+</body>
+</html>
